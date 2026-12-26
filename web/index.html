@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>土豆：豆城守卫战</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#070503;font-family:"PingFang SC","Microsoft YaHei",serif;color:#f3e7c8}
+#w{position:relative;width:100vw;height:100dvh;max-width:520px;margin:0 auto;overflow:hidden;background:#0b0805;box-shadow:0 0 60px #000}
+cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 45%,transparent 40%,#000a 100%);z-index:2}
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;z-index:7;padding:8px 11px 9px;background:linear-gradient(#000e,#0000)}
+#ch{font-size:12.5px;letter-spacing:5px;color:#f0cf6e;font-weight:700;text-shadow:0 0 10px #b8791d}
+#ch b{color:#ff6a35;letter-spacing:2px;font-size:11px}
+.st{display:flex;gap:5px;margin-top:5px}
+.sg{flex:1}.sg span{font-size:10px;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:1px}
+.tk{height:8px;border-radius:5px;background:#000a;border:1px solid #ffffff1f;overflow:hidden;margin-top:1px}
+.tk i{display:block;height:100%;border-radius:5px;transition:width .6s cubic-bezier(.2,.9,.2,1)}
+/* 剧情 */
+#sc{position:absolute;left:0;right:0;bottom:0;top:46%;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;padding:0 9px 8px}
+#box{border-radius:16px;padding:11px 14px 10px;background:linear-gradient(155deg,#1b150cF2,#0d0a06F0);border:1px solid #e8c1694d;box-shadow:0 -2px 30px #000b,inset 0 0 30px #e8c1690d;backdrop-filter:blur(2px)}
+#box::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e8c169,transparent)}
+#sp{display:none;font-size:15px;font-weight:900;color:#2b1600;background:linear-gradient(#f9e29a,#cf982f);padding:2px 13px;border-radius:9px 9px 9px 2px;box-shadow:0 0 14px #d3a05577;margin-right:6px}
+#tx{font-size:16.5px;line-height:2;letter-spacing:.6px;text-shadow:0 2px 3px #000;margin-top:4px;min-height:3.4em}
+#tx .q{color:#ffe9a8;font-weight:600}#tx .k{color:#ff7043;font-weight:800;letter-spacing:2px}#tx .r{color:#8de0a0}
+.cu{display:inline-block;width:2px;background:#f0cf6e;animation:bl .6s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+#ch2{display:none;flex-direction:column;gap:7px;margin-top:8px}
+.op{position:relative;padding:10px 12px;border-radius:12px;background:linear-gradient(95deg,#33220f,#1d150b);border:1px solid #e8c1695e;color:#f6ead0;font-size:15.5px;letter-spacing:.5px;box-shadow:0 2px 10px #0008;transition:.12s;animation:sl .35s backwards}
+.op:nth-child(2){animation-delay:.06s}.op:nth-child(3){animation-delay:.12s}
+@keyframes sl{from{opacity:0;transform:translateX(-14px)}}
+.op:active{transform:scale(.975);background:#4a3113;border-color:#ffe08a}
+.op em{display:block;font-style:normal;font-size:11.5px;color:#8ed49a;margin-top:2px;letter-spacing:1px}
+.op em b{color:#e8c169}
+#nx{display:none;margin-top:8px;text-align:center;padding:10px;border-radius:13px;font-size:16.5px;font-weight:900;letter-spacing:3px;color:#2b1600;background:linear-gradient(#fbe6a0,#d09c2e);box-shadow:0 0 18px #d3a055,0 3px 0 #6b4a10}
+#nx:active{transform:translateY(2px);box-shadow:0 0 10px #d3a055}
+#tip{position:absolute;right:10px;bottom:2px;font-size:10.5px;color:#ffffff77;z-index:7;letter-spacing:1px}
+/* 卷轴 */
+#mk{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:#000c;padding:14px}
+#scr{max-width:440px;width:100%;max-height:90%;overflow-y:auto;padding:20px 18px;border-radius:14px;text-align:center;background:radial-gradient(120% 80% at 50% 0,#4a2c0f,#150c04);border:2px solid #e8c169;box-shadow:0 0 44px #d3a055,inset 0 0 22px #000}
+#scr h3{color:#ffd867;letter-spacing:8px;font-size:17px;margin-bottom:6px}#scr p{font-size:16px;line-height:2}
+.bt{margin-top:12px;padding:9px 24px;border-radius:20px;border:1.5px solid #f6dd92;background:#2c1806;color:#fbe6a0;font-size:15.5px;letter-spacing:3px}
+/* 战斗 */
+#bf{position:absolute;inset:0;z-index:16;display:none;flex-direction:column;padding:44px 0 4px;background:linear-gradient(#1a0703cc,#0a0402e8)}
+#bn{text-align:center;font-size:20px;font-weight:900;color:#ff4f22;letter-spacing:4px;text-shadow:0 0 14px #ff2a00,0 2px 0 #3a0b00}
+#bq{text-align:center;font-size:11.5px;color:#ffcd85;letter-spacing:3px}
+#dots{display:flex;gap:4px;justify-content:center;margin:3px 0}#dots i{width:8px;height:8px;border-radius:50%;background:#fff2;display:block}#dots i.a{background:#ff3a16;box-shadow:0 0 7px #f30}#dots i.d{background:#57c25a}
+.lb{font-size:11.5px;letter-spacing:2px;margin:1px 8px}.lb b{font-size:15px}
+#lg{margin:4px 8px;flex:1;min-height:44px;overflow-y:auto;border-radius:9px;background:#000b;border:1px solid #ff592a3d;padding:4px 8px;font-size:12.5px;line-height:1.8;color:#ffdcaa}
+#lg .w{color:#ff5a3a}#lg .g{color:#7be08a}#lg .s{color:#f0cf6e}
+.un{display:flex;justify-content:space-between;align-items:center;margin:0 8px 4px;padding:5px 8px;border-radius:10px;background:linear-gradient(90deg,#271a0c,#3a2510);border-left:4px solid var(--c)}
+.un .nm{font-size:15.5px;letter-spacing:1px}.un .nm small{font-size:10.5px;color:#ffd28a;margin-left:3px}
+.un button{width:34px;height:30px;border:none;border-radius:7px;font-size:18px;margin-left:3px;background:#2c8c48;color:#fff}.un button.m{background:#a32a1c}
+#gr{display:flex;gap:5px;margin:0 8px}#gr button{flex:1;padding:9px 0;border-radius:11px;border:1px solid #e8c169;background:#2b1b08;color:#f5ead0;font-size:14.5px}
+#go{flex:2.4!important;background:linear-gradient(#f04a24,#931705)!important;color:#fff!important;font-weight:900!important;font-size:17px!important;border:none!important;box-shadow:0 0 14px #e33}
+/* 标题 */
+#ti{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(70% 50% at 50% 38%,#3a1e07,#070402)}
+#tpc{width:min(74vw,250px);height:min(46vw,156px)}
+#t1{font-size:12.5px;letter-spacing:9px;color:#d3a055}#t2{margin-top:2px;font-size:min(15vw,60px);font-weight:900;letter-spacing:min(3vw,12px);color:#fbe6a0;text-shadow:0 0 22px #d3a055,0 5px 0 #6e3c0a}
+#t3{font-size:min(6vw,24px);letter-spacing:min(2.5vw,10px);color:#ff4f22;text-shadow:0 0 12px #f30;margin-top:1px}
+#t4{font-size:11.5px;color:#cbb28a;margin-top:12px;line-height:2}
+#sb{margin-top:14px;padding:11px 32px;border-radius:26px;border:2px solid #fbe6a0;background:#381a05;color:#fbe6a0;font-size:18px;letter-spacing:5px;animation:pu 2.2s infinite}
+@keyframes pu{50%{box-shadow:0 0 22px #d3a055}}
+.flash{animation:fl .45s}@keyframes fl{0%{filter:brightness(2.4) saturate(.4)}100%{filter:none}}
+.shake{animation:sh .4s}@keyframes sh{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,3px)}75%{transform:translate(5px,-3px)}}
+</style></head><body><div id="w">
+<canvas id="c1"></canvas><canvas id="c2"></canvas><div id="vig"></div>
+<div id="hud"><div id="ch">序章 · 少年 <b id="cp"></b></div>
+<div class="st"><div class="sg"><span>⚔ 兵 <span id="vt">900</span></span><div class="tk"><i id="ft" style="background:linear-gradient(#8be36a,#2c7a24);width:4%"></i></div></div>
+<div class="sg"><span>🌾 粮 <span id="vf">100</span></span><div class="tk"><i id="ff" style="background:linear-gradient(#ffd75e,#b06a00);width:66%"></i></div></div>
+<div class="sg"><span>🔥 气 <span id="vm">60</span></span><div class="tk"><i id="fm" style="background:linear-gradient(#ff7a5e,#a3170a);width:60%"></i></div></div>
+<div class="sg"><span>👑 望 <span id="vr">10</span></span><div class="tk"><i id="fr" style="background:linear-gradient(#7cc7ff,#12508f);width:12%"></i></div></div></div></div>
+<div id="sc"><div id="box"><span id="sp"></span><span id="tx"></span><div id="ch2"></div><div id="nx" style="display:none"></div></div></div>
+<div id="tip">点击继续 · 长按快进</div>
+<div id="mk"><div id="scr"><h3 id="sh">抉 择</h3><p id="sp2"></p><button class="bt" id="sb2">继 续</button></div></div>
+<div id="bf"><div id="bn"></div><div id="bq"></div><div id="dots"></div>
+<div class="lb" style="color:#ff6a4a">敌军 <b id="ne">0</b> / <span id="net">0</span></div><div class="tk" style="height:13px;margin:0 8px"><i id="fe" style="background:linear-gradient(#ff3b1e,#5e0c00);width:100%"></i></div>
+<div class="lb" style="color:#6fdc78">我军 <b id="my2">0</b></div><div class="tk" style="height:13px;margin:0 8px"><i id="fm2" style="background:linear-gradient(#6fdc78,#174d1c);width:100%"></i></div>
+<div id="lg"></div>
+<div class="un" style="--c:#f0cf6e"><span class="nm">🏹 弓兵 <b id="va" style="color:#f0cf6e">500</b><small>克骑兵</small></span><span><button class="m" onclick="ad(0,-10)">−</button><button onclick="ad(0,10)">+</button></span></div>
+<div class="un" style="--c:#ddd"><span class="nm">🛡 步兵 <b id="vb" style="color:#fff">500</b><small>克弓兵</small></span><span><button class="m" onclick="ad(1,-10)">−</button><button onclick="ad(1,10)">+</button></span></div>
+<div class="un" style="--c:#d07a35"><span class="nm">🐎 骑兵 <b id="vc" style="color:#ff9a4a">0</b><small>克步兵</small></span><span><button class="m" onclick="ad(2,-10)">−</button><button onclick="ad(2,10)">+</button></span></div>
+<div id="gr"><button onclick="smart()">🤖 智能</button><button id="go" onclick="rd()">出 战 ▶</button></div></div>
+<div id="ti"><canvas id="tpc" width="500" height="312"></canvas><div id="t1">编 年 互 动 剧 · 原 著 Rullfe</div><div id="t2">土 豆</div><div id="t3">豆城守卫战</div><div id="t4">1131—1134 · 从豆城守备到豆义军<br>剧情抉择 × 三兵种克制 × 守城 / 野战 × 多结局<br>进度自动保存</div><button id="sb" onclick="boot()">开 始 一 生</button></div>
+</div>
+<script>
+/* ===== 剧情数据（与 Kotlin GameData.kt 一一对应，索引即 next） ===== */
+const N=[
+{i:0,k:"say",sp:"",bg:0,t:"【序章 · 少年土豆】\n公元1131年，土豆降生于世。自小便不爱耕读，独爱舞刀弄武。"},
+{i:1,k:"say",sp:"",bg:0,t:"十九岁，马铃薯乡试中举，年少有为。可他心中真正向往的，是沙场。"},
+{i:2,k:"say",sp:"土豆",bg:0,t:"“功名不过是纸，刀枪才是命。我要去当兵。”"},
+{i:3,k:"say",sp:"",bg:1,t:"二十三岁，他被调往豆城任守城军官，手下有九百名精锐。上任仅两个月，边民便纷纷逃难——"},
+{i:4,k:"say",sp:"探马",bg:2,t:"“报！反贼黑大举兵五十万，黑衣军已逼近豆城！朝廷派了一万精兵与彪将军驰援，约在七月八日抵达！”"},
+{i:5,k:"choice",sp:"",bg:3,t:"七月八日将至，黑衣军随时可能夜袭。今夜，你如何布防？",c:[["连夜加固城防，囤积滚木礌石",0,-5,8,5,"士卒昼夜搬运石块上墙，城墙巍然，士气大振。",6],["按兵不动，静等彪将军到来",0,0,-3,0,"你未做准备，军中隐隐不安。",6]]},
+{i:6,k:"battle",sp:"",bg:0,t:"七月八日深夜。黑衣军摸黑偷袭豆城！——【夜袭 · 豆城】",b:"nightRaid",nx:7},
+{i:7,k:"say",sp:"",bg:1,t:"因你早有防备，黑衣军未能入城。朝廷又派五万精兵与秦鹏将军进驻，命你们务必死守三个月。"},
+{i:8,k:"choice",sp:"",bg:1,t:"豆城桃园，三人焚香结拜——大哥土豆，二哥彪哥，三弟秦鹏。",c:[["“不求同年同月生，但愿同心守此城！”",0,0,10,10,"异姓兄弟，歃血为盟。全军动容：你主城内，彪哥守城墙，秦鹏督后方粮道。",9]]},
+{i:9,k:"say",sp:"",bg:3,t:"兵力重整，合计已有约十万。九月一日清晨，敌军先锋队来犯，彪将军及时布防，无人伤亡。"},
+{i:10,k:"say",sp:"探马",bg:2,t:"“不好！敌人绕到了后方，偷袭了秦鹏将军的后勤营！”"},
+{i:11,k:"choice",sp:"",bg:2,t:"秦鹏胳膊中了一箭，只身逃入城内，其余战士尽皆战死，大批粮草落入敌手。",c:[["亲率骑兵出城接应",-200,-20,5,8,"你杀出一条血路，救回数十伤兵。",12],["紧闭城门，保存实力",200,-10,-5,-3,"你忍痛闭门，城中将士默然。",12]]},
+{i:12,k:"battle",sp:"",bg:2,t:"次日，一万多黑衣军呐喊着冲向豆城！城头箭如雨下，巨石砸落云梯。——【第一战 · 守城】",b:"firstSiege",nx:13},
+{i:13,k:"say",sp:"",bg:1,t:"激战一个时辰，黑衣军死伤近千，守军伤亡两百余。此战令你胆寒，当即下令：遍寻石头堆满城头。"},
+{i:14,k:"say",sp:"",bg:2,t:"苦守一个半月，战火连天。最惨烈一役，敌连攻三天两夜，黑衣军死伤两万，守军也死伤一万多。士兵仅剩四万有余，粮草只够一月。"},
+{i:15,k:"choice",sp:"",bg:0,t:"粮尽。彪将军亲点三十亲兵，出城寻找粮草——却被黑衣军团团包围。你如何接应？",c:[["亲点三百骑，随他一同杀出",0,-5,12,10,"你及时杀到，与彪哥并肩突出重围，带回粮车三辆！",16],["固守城门，等他自己回来",0,0,-5,-5,"再等不到消息。城头只剩风声。",17]]},
+{i:16,k:"choice",sp:"彪哥",bg:0,t:"（你选择固守。）片刻后，浑身是血的亲兵带回一句话：\n“为国，为民，为天下之太平，死——又有何妨？！”\n彪哥举起大刀，自尽了。",c:[["含泪立誓：此仇必报！",0,0,8,6,"全军恸哭。你与三弟秦鹏发誓，要为二哥报仇雪恨。",17]]},
+{i:17,k:"battle",sp:"",bg:2,t:"距三个月之期，只剩一夜。守军三万，敌已备好总攻。商人的粮草刚刚入城——守住这一夜，就有援军！——【最后一夜】",b:"lastNight",nx:18},
+{i:18,k:"say",sp:"",bg:2,t:"将近两个时辰的血战，城墙上尸横遍野，敌人撤退了。你清点人马——仅剩不足万人。"},
+{i:19,k:"choice",sp:"传旨人",bg:4,t:"一人手举圣旨骑马入城：“你已坚持三个月，可边境战事更紧，再守十天，援军必至！”\n（他压低声音）你看我跑了这么远……不得表示表示？",c:[["拔刀，一刀斩了这狗官",0,0,15,-20,"刀光一闪，人头落地。你冷冷地说：“你也别说了。”",20],["忍怒打赏，敷衍过去",0,-30,-10,-5,"你赔上了最后的粮饷，心中寒透。",20]]},
+{i:20,k:"choice",sp:"土豆",bg:0,t:"“我们用生命守了三个月，可朝廷和皇上却如此对我们。这样的昏君，不值得再守——谁愿随我投奔黑大？”\n彪将军高喊：“我愿意！”",c:[["“好！等敌人再来，我们就降！”",0,10,20,10,"城门大开，黑大亲自入城，听罢前因后果，长叹一声。",22],["“……我宁死不降。”",0,0,0,0,"你转身独自走上城头，提刀而立。",21]]},
+{i:21,k:"end",sp:"",bg:0,t:"【悲剧结局 · 孤城愚忠】\n土豆独守城头，力战而亡，豆城陷落。\n史书只留一笔：守将愚忠，城破人亡。",next2:null},
+{i:22,k:"say",sp:"黑大",bg:3,t:"“好兄弟！从今日起，守城的弟兄改编为——豆义军。”\n土豆任队长，彪将军任副队长，共一万人。信息被严格封锁。"},
+{i:23,k:"say",sp:"",bg:2,t:"十日后，朝廷援军在山谷中行军，豆义军从两侧以石头、箭矢痛击，主帅被巨石砸死，两千余人投降，编入豆义军。"},
+{i:24,k:"say",sp:"",bg:4,t:"消息传到宫中，皇上掀翻了桌子，急调三十万精兵，大将“四眼钢牙笑”、谋士侯北九领命——誓灭黑衣军与豆义军。"},
+{i:25,k:"say",sp:"",bg:2,t:"中路军进逼川城。闯王出马，三回合斩石将军，十余回合斩赵将军。小黑急了：“谁斩闯王，赏白银二百两！”"},
+{i:26,k:"choice",sp:"彪哥",bg:2,t:"无人应答，只有彪将军跨步而出：“我愿一试！”",c:[["令彪哥出阵，你率军压阵",0,0,5,8,"片刻后，彪哥把一颗头颅扔在地上——正是闯王！",27],["按兵不动，先探虚实",0,0,-2,-2,"闯王连斩两将，军心惶惶。",27]]},
+{i:27,k:"battle",sp:"",bg:2,t:"彪哥谢绝赏银，主动请缨拿下川城：他领五千正面强攻，你领五千绕袭后门。——【攻坚 · 川城】",b:"chuanCity",nx:28},
+{i:28,k:"say",sp:"",bg:3,t:"前后夹击之下，川城守军杀了城主，提着人头献城投降！降兵编入豆义军，现有约两万人。"},
+{i:29,k:"battle",sp:"",bg:2,t:"西路军被反复扑打，豆义军奉命驰援，途经凌川村——五千敌军正在村中休整。散兵隐入村舍，弓弦已张。——【凌川 · 伏击】",b:"lingchuan",nx:31},
+{i:30,k:"say",sp:"",bg:3,t:"箭从四面八方射来，敌军措手不及，大败而退。凌川大捷！"},
+{i:31,k:"say",sp:"",bg:2,t:"景行原地。笑将军二十五万，对小黑二十万。鏖战一整日，双方死伤惨重，次日再战。"},
+{i:32,k:"battle",sp:"",bg:2,t:"次日，政府军突然从黑衣军背后杀出！豆义军作为支援部队，必须立刻上前接应。——【决战 · 景行】",b:"jingxing",nx:33},
+{i:33,k:"say",sp:"",bg:0,t:"混战中，小黑被长矛刺中，当场殒命。群龙无首，黑衣军溃退。你与王建国将军拼死组织撤退，以惨痛代价撤出：中路二十万仅剩九万，豆义军两万五剩一万八。"},
+{i:34,k:"choice",sp:"",bg:3,t:"黑大下令全军南撤，南方拼死守住，起义暂告失败。退守两年，招兵练马——你如何带这支两万人的豆义军？",c:[["严格练兵，补充粮草",0,30,10,5,"两年磨一剑，豆义军重整至五万人！",35]]},
+{i:35,k:"say",sp:"",bg:2,t:"两年后，黑大二次北伐！王建国将军以“闪电战”大破中路；你率豆义军沿东路长驱直入，所向无阻。"},
+{i:36,k:"battle",sp:"",bg:4,t:"皇上又拨五十万给笑将军，共七十万大军压境。南北分界线之上，天下命运系于此战。——【终章 · 北伐】",b:"finalWar",nx:37},
+{i:37,k:"end",sp:"",bg:1,t:"【尾声 · 未完待续】\n此役歼敌八万，为第二次北伐开了个好头。\n可南北分界线上，刀光仍烈。\n土豆的一生，才写到最惊心动魄处……\n——感谢游玩《土豆：豆城守卫战》Demo——"}
+];
+/* 战斗配置：名字, 敌军, 波数, 是否守城 */
+const BC={nightRaid:["夜袭 · 豆城",1200,4,1],firstSiege:["第一战 · 守城",12000,6,1],lastNight:["最后一夜",45000,7,1],lastStand:["孤城 · 死战",20000,5,1],chuanCity:["攻坚 · 川城",15000,5,0],lingchuan:["凌川 · 伏击",5500,3,0],jingxing:["决战 · 景行",60000,8,0],finalWar:["终章 · 北伐",120000,10,0]};
+const DEF={nightRaid:900,firstSiege:10000,lastNight:30000,lastStand:900,chuanCity:20000,lingchuan:8000,jingxing:18000,finalWar:40000};
+const CN=[["序章·少年",0],["豆城守备",3],["黑衣压境",4],["桃园结义",7],["粮道血战",9],["孤城死守",14],["斩使投黑",19],["豆义军",22],["川城斩将",25],["凌川伏击",29],["景行决战",31],["南撤重整",34],["终章北伐",35]];
+/* ===== 状态 ===== */
+let S={i:0,t:900,f:100,m:60,r:10,mx:900,ch:0},B=null,SEL=[500,500,0],TI=null,TXT="",fast=false;
+const $=a=>document.getElementById(a),R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v;
+function save(){try{localStorage.setItem("potato",JSON.stringify(S))}catch(e){}}
+function hud(){const c=CN.reduce((a,x)=>S.i>=x[1]?x:a,CN[0]);$("#cp").textContent="· "+c[0]+" 第"+(CN.indexOf(c)+1)+"/13";
+ $("#vt").textContent=S.t|0;$("#vf").textContent=S.f|0;$("#vm").textContent=S.m|0;$("#vr").textContent=S.r|0;
+ $("#ft").style.width=cl(S.t/25000*100,1,100)+"%";$("#ff").style.width=cl(S.f/150*100,1,100)+"%";$("#fm").style.width=cl(S.m,1,100)+"%";$("#fr").style.width=cl((S.r+50)/250*100,1,100)+"%"}
+/* ===== 背景画布：远山 / 月 / 城墙 / 火把 / 火星 ===== */
+const c1=$("c1"),x1=c1.getContext("2d"),c2=$("c2"),x2=c2.getContext("2d");let W=0,H=0;
+const TH=[[ "#0d0a05","#3a2410","#e8c169"],["#2a1a08","#7a4b1c","#ffb45e"],["#2b0b06","#7a1a0c","#ff5a24"],["#141c0c","#3c4a1e","#dfe88a"],["#230d28","#5c2050","#ff9ad0"]];
+let th=0,thNow=0,tt=0,shake=0,red=0;
+function rs(){W=c1.width=c2.width=innerWidth*Math.min(1,520/innerWidth)|0||400;H=c1.height=c2.height=innerHeight|0;W=Math.max(320,W)}
+addEventListener("resize",rs);rs();
+function mix(a,b,t){const f=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=f(a),B=f(b);return`rgb(${A.map((v,i)=>v+(B[i]-v)*t|0).join(",")}`}
+function hills(x,yb,amp,col,sd){x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let X=0;X<=W;X+=12){x.lineTo(X,yb+Math.sin(X/70+sd)*amp+Math.sin(X/23+sd*2)*amp*.4)}x.lineTo(W,H);x.fill()}
+function scenery(x,T,k){const a=TH[T],b=TH[Math.min(4,T+1)];
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(a[0],"#000000",.3));g.addColorStop(.6,a[0]);g.addColorStop(1,mix(a[1],"#000000",.2));x.fillStyle=g;x.fillRect(0,0,W,H);
+ // 日/月
+ const cy=H*.26;x.save();x.globalAlpha=.9;const mg=x.createRadialGradient(W*.74,cy,4,W*.74,cy,70);mg.addColorStop(0,a[2]);mg.addColorStop(1,"#0000");x.fillStyle=mg;x.fillRect(0,0,W,H);x.fillStyle=a[2];x.beginPath();x.arc(W*.74,cy,22,0,7);x.fill();x.restore();
+ hills(x,H*.42,26,mix(a[1],"#000",.45),1.7);hills(x,H*.52,18,mix(a[1],"#000",.65),4.2);
+ // 城墙+箭楼
+ const wy=H*.56;x.fillStyle="#0e0b07";x.fillRect(0,wy,W,H-wy);x.fillStyle=mix(a[1],"#3a2c1a",k*.5);
+ for(let i=0;i<9;i++){const bx=i*W/8;x.fillRect(bx,wy,W/13,H-wy);x.fillRect(bx-3,wy-9,W/13+6,10)}
+ x.fillRect(0,wy-24,W,26);for(let i=0;i<14;i++)x.fillRect(i*W/13+3,wy-38,W/26,16);
+ // 火把
+ for(let i=1;i<8;i++){const fx=i*W/8-W/26,fy=wy-44,fl=6+Math.sin(tt*3+i*2)*2.5;const fg=x.createRadialGradient(fx,fy,0,fx,fy,26);fg.addColorStop(0,"#ffd07a");fg.addColorStop(1,"#0000");x.fillStyle=fg;x.fillRect(fx-28,fy-28,56,56);x.fillStyle="#ffcf6a";x.beginPath();x.moveTo(fx,fy-fl-4);x.lineTo(fx-3,fy);x.lineTo(fx+3,fy);x.fill()}
+ // 军营（章节后期）
+ if(k>.4){x.globalAlpha=k*.8;x.fillStyle="#1a130a";[.1,.3,.86].forEach(p=>{const px=p*W,py=H*.66;x.beginPath();x.moveTo(px-22,py+20);x.lineTo(px,py-4);x.lineTo(px+22,py+20);x.fill()});x.globalAlpha=1}
+ if(T===2){x.fillStyle=`rgba(255,40,0,${red*.3})`;x.fillRect(0,0,W,H)}}
+const P=[];for(let i=0;i<70;i++)P.push([Math.random(),Math.random(),Math.random()*3+1,Math.random()*.02+.004]);
+function loop(){tt+=.016;thNow+=((B?2:th)-thNow)*.05;shake*=.86;red*=.94;
+ x1.save();if(shake>.5)x1.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ scenery(x1,Math.round(thNow),thNow-Math.floor(thNow));ctxPart(x1,1,tt);x1.restore();
+ x2.clearRect(0,0,W,H);ctxPart(x2,1.6,tt*1.3);requestAnimationFrame(loop)}
+function boot(){try{const s=JSON.parse(localStorage.getItem("potato"));if(s&&s.i>=0){S=Object.assign(S,s,{ch:s.ch||0})}}catch(e){}$("ti").style.display="none";thNow=th=0;render()}
+function boot(){try{const s=JSON.parse(localStorage.getItem("potato"));if(s&&typeof s.i==="number"){S=Object.assign(S,s);S.ch=S.ch||0}}catch(e){}$("ti").style.display="none";setTheme(N[S.i]);render(true)}
+
