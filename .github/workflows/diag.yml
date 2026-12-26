@@ -8,16 +8,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 验证线上站点
+      - name: 诊断线上部署
+        env:
+          T: ${{ secrets.CF_TOKEN }}
         run: |
           : > verify.txt
-          for p in "/" "/game.html" "/style.css" "/story/ch8.js" "/api/profile" "/api/leaderboard"; do
-            code=$(curl -s -o b.txt -w '%{http_code}' --max-time 25 "https://potato-game.pages.dev$p")
-            echo "$p -> $code : $(head -c 160 b.txt)" >> verify.txt
+          AID=$(curl -s -H "Authorization: Bearer $T" https://api.cloudflare.com/client/v4/accounts | python3 -c "import json,sys;print(json.load(sys.stdin)['result'][0]['id'])")
+          echo "AID=$AID" >> verify.txt
+          echo "== 项目配置 ==" >> verify.txt
+          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$AID/pages/projects/potato-game" > proj.json
+          python3 -c "
+          import json;d=json.load(open('proj.json'))['result'];print('deployment_configs=',json.dumps(d.get('deployment_configs'),ensure_ascii=False)[:1200]);print('build_config=',d.get('build_config'))" >> verify.txt
+          echo "== 最近部署 ==" >> verify.txt
+          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$AID/pages/projects/potato-game/deployments" > deps.json
+          python3 -c "
+          import json;d=json.load(open('deps.json')).get('result',[]);print([(x['id'],x.get('url'),x.get('environment'),x.get('latest_stage',{}).get('status')) for x in d[:3]])" >> verify.txt
+          echo "== HTTP 详情 ==" >> verify.txt
+          for p in "/" "/index.html" "/game.html" "/api/profile"; do
+            echo "-- $p" >> verify.txt
+            curl -s -D - --max-time 25 "https://potato-game.pages.dev$p" -o body.txt | head -20 >> verify.txt
+            head -c 400 body.txt >> verify.txt; echo >> verify.txt
           done
           cat verify.txt
-      - name: 回写验证结果
+      - name: 回写
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add verify.txt && git commit -qm "verify: 线上验证结果" || exit 0
+          git add verify.txt && git commit -qm "verify: 诊断" || exit 0
           git push origin main
