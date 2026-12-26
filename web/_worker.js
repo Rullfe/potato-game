@@ -77,8 +77,10 @@ async function api(req,env){
  return J({error:'not found'},404);
 }
 export default {async fetch(request,env,ctx){
+ try{
  const u=new URL(request.url);
  if(request.method==='OPTIONS')return CORS();
  if(u.pathname.startsWith('/api/'))return api(request,env);
  return env.ASSETS.fetch(request);
+ }catch(e){return new Response('WORKER_ERR '+String(e)+' | stack='+String(e&&e.stack)+' | ASSETS='+!!(env&&env.ASSETS)+' | KV='+!!(env&&env.POTATO_KV),{status:502,headers:{'content-type':'text/plain;charset=utf-8'}})}
 }};
