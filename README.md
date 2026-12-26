@@ -12,13 +12,13 @@ dist/                    ← 部署输出目录（整个目录原样上传到 Cl
 └── story/               ← 71 个剧情节点，按章拆为 ch1/3/4/5/6/7/8.js + _meta.js
 functions/               ← （已归档为 legacy-functions，不参与部署）
 shared/progress.js       ← 解锁链单一事实源
-tools/deploy.py          ← 纯 Cloudflare API 部署（建 KV / 建项目 / 绑定 / Direct Upload）
+tools/deploy.py          ← 备用：纯 Cloudflare API 部署（建 KV / 建项目 / 绑定 / Direct Upload；正式部署走 Wrangler）
 .github/workflows/deploy.yml ← GitHub Actions 云端 runner 执行部署
 ```
 
 ## 部署链路
 1. `git push origin main` 触发 Actions
-2. runner 执行 `tools/deploy.py`，用 `CF_TOKEN` 调用 Cloudflare API：
+2. runner 执行 `npx wrangler pages deploy dist --project-name=potato-game --branch=main`，用 `CF_TOKEN` 完成：
    - 建/复用 KV 命名空间 `POTATO_KV`
    - 建/复用 Pages 项目 `potato-game`
    - 把 KV 绑定到 production + preview

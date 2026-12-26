@@ -8,30 +8,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 诊断线上部署
+      - name: 线上端到端验证
         env:
           T: ${{ secrets.CF_TOKEN }}
         run: |
           : > verify.txt
-          AID=$(curl -s -H "Authorization: Bearer $T" https://api.cloudflare.com/client/v4/accounts | python3 -c "import json,sys;print(json.load(sys.stdin)['result'][0]['id'])")
-          echo "AID=$AID" >> verify.txt
-          echo "== 项目配置 ==" >> verify.txt
-          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$AID/pages/projects/potato-game" > proj.json
-          python3 -c "
-          import json;d=json.load(open('proj.json'))['result'];print('deployment_configs=',json.dumps(d.get('deployment_configs'),ensure_ascii=False)[:1200]);print('build_config=',d.get('build_config'))" >> verify.txt
-          echo "== 最近部署 ==" >> verify.txt
-          curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$AID/pages/projects/potato-game/deployments" > deps.json
-          python3 -c "
-          import json;d=json.load(open('deps.json')).get('result',[]);print([(x['id'],x.get('url'),x.get('environment'),x.get('latest_stage',{}).get('status')) for x in d[:3]])" >> verify.txt
-          echo "== HTTP 详情 ==" >> verify.txt
-          for p in "/" "/index.html" "/game.html" "/api/profile"; do
-            echo "-- $p" >> verify.txt
-            curl -s -D - --max-time 25 "https://potato-game.pages.dev$p" -o body.txt | head -20 >> verify.txt
-            head -c 400 body.txt >> verify.txt; echo >> verify.txt
+          B=https://potato-game.pages.dev
+          for p in "/" "/game.html" "/story/ch8.js" "/api/profile"; do
+            echo "$p -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 25 $B$p)" >> verify.txt
           done
+          U="线上验证$(date +%s | tail -c 6)"
+          REG=$(curl -s -X POST $B/api/register -H 'content-type: application/json' -d "{\"username\":\"$U\",\"password\":\"test123\"}")
+          echo "register: $REG" | head -c 400 >> verify.txt; echo >> verify.txt
+          SEC=$(echo "$REG" | python3 -c "import json,sys;print(json.load(sys.stdin)['totpSecret'])")
+          TMP=$(echo "$REG" | python3 -c "import json,sys;print(json.load(sys.stdin)['tmpToken'])")
+          CODE=$(python3 -c "
+          import base64,hmac,hashlib,struct,time
+          s='$SEC';k=base64.b32decode(s+'='*((8-len(s)%8)%8));c=struct.pack('>Q',int(time.time())//30)
+          print('%06d'%((int(hmac.new(k,c,hashlib.sha1).hexdigest(),16)&0x7fffffff)%1000000))")
+          V=$(curl -s -X POST $B/api/verify-2fa -H 'content-type: application/json' -d "{\"tmpToken\":\"$TMP\",\"code\":\"$CODE\"}")
+          echo "verify-2fa: $(echo "$V"|head -c 200)" >> verify.txt
+          TK=$(echo "$V"|python3 -c "import json,sys;print(json.load(sys.stdin).get('token',''))")
+          echo "profile: $(curl -s -X POST $B/api/profile -H "authorization: Bearer $TK" -H 'content-type: application/json' -d '{}'|head -c 200)" >> verify.txt
+          echo "跳第8章(应403): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' -d '{\"id\":\"c8_1\",\"req\":[\"retreat\"],\"set\":\"\"}')" >> verify.txt
+          echo "进第1章(应200): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' -d '{\"id\":\"c1_1\",\"req\":[],\"set\":\"\"}')" >> verify.txt
           cat verify.txt
       - name: 回写
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add verify.txt && git commit -qm "verify: 诊断" || exit 0
+          git add verify.txt && git commit -qm "verify: 线上端到端" || exit 0
           git push origin main
