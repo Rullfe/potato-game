@@ -9,8 +9,10 @@ button{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gra
 .alt{background:none;border:1px solid #8a6f3a;color:#e8c46a;margin-top:9px;font-size:14px}
 .msg{font-size:13px;color:#8fd0a0;margin-top:9px;min-height:18px;white-space:pre-wrap}.err{color:#ff8a65}
 .key{word-break:break-all;background:#0008;padding:9px;border-radius:8px;font-family:monospace;font-size:13px;color:#ffe9a8;margin:6px 0}
-.qr{display:block;margin:10px auto;background:#fff;padding:6px;border-radius:8px;max-width:190px}
+#qrbox{display:flex;justify-content:center;margin:10px 0;background:#fff;border-radius:10px;padding:8px}
+#qrbox svg{width:100%;max-width:210px;height:auto;display:block}
 .small{font-size:12px;color:#b9a274;line-height:1.7}.gold{color:#e8c46a}
+.badge{display:inline-block;background:#b5322a;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;letter-spacing:1px}
 #lb li{padding:5px 0;border-bottom:1px dashed #ffffff22;list-style:none;font-size:14px}
 </style></head><body><div class="wrap">
 <h1>🥔 豆城守卫战</h1><div class="sub">改编自 Rullfe《土豆的一生》· 连载中</div>
@@ -19,25 +21,36 @@ button{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gra
 <button onclick="login()">登录</button><button class="alt" onclick="guest()">游客离线试玩</button>
 <div class="msg" id="msg"></div></div></div>
 <div class="card" id="lbCard" style="display:none"><b class="gold">🏆 排行榜</b><ul id="lb" style="padding:0"></ul></div>
-<div class="card small">进度保存在云端，换设备用 UID 登录即可继续。<br>登录需先绑定动态口令（Microsoft / Google Authenticator）。<br>剧情按章解锁，未达成前置战役不会开放后续章节。</div>
+<div class="card small">进度保存在云端，换设备用 UID 登录即可继续。<br>每个账号有<b class="gold">专属动态口令</b>，登录需 UID/用户名 + 密码 + Authenticator 动态码。<br>剧情按章解锁，未达成前置战役不会开放后续章节。</div>
 </div>
+<script src="js/qr.js"></script>
 <script>
-var $=function(i){return document.getElementById(i)},tmp='';
+var $=function(i){return document.getElementById(i)},tmp='',myUid='';
 function msg(s,e){var m=$('msg');m.textContent=s;m.className='msg'+(e?' err':'')}
+function norm(v){return String(v==null?'':v).replace(/[\uFF10-\uFF19]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)}).replace(/[^\d]/g,'').slice(0,6)}
 async function api(p,b){try{var r=await fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+(localStorage.getItem('pp_token')||'')},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{error:'网络错误'}}}
+function clockHint(r){if(!r||!r.serverTime)return '';var d=Math.round(Date.now()/1000)-r.serverTime;return Math.abs(d)>45?('（本机与服务器时间相差约 '+d+' 秒，请开启手机「时间自动同步」）'):''}
 function tab(t){$('tL').className=t?'':'on';$('tR').className=t?'on':'';msg('');
  if(t)$('main').innerHTML='<div class="card"><div class="tab"><div onclick="tab(0)">登 录</div><div class="on">注 册</div></div><input id="id" placeholder="用户名 2-16 位"><input id="pw" type="password" placeholder="密码"><button onclick="reg()">注册并领取 UID</button><div class="msg" id="msg"></div></div>';
  else location.reload()}
-async function reg(){var r=await api('register',{username:$('id').value,password:$('pw').value});if(r.error)return msg(r.error,1);tmp=r.tmpToken;
- $('main').innerHTML='<div class="card"><b class="gold">✅ 你的 UID：'+r.uid+'</b><p class="small">用 Microsoft / Google Authenticator 扫码，或手动输入下方密钥（SHA1 / 6位 / 30秒）。</p>'+
- '<img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(r.otpauth)+'"><div class="key">'+r.totpSecret+'</div>'+
- '<div class="small">恢复码（保存好，丢手机时用）：</div><div class="key">'+r.recoveryCodes.join('  ')+'</div>'+
- '<input id="code" placeholder="输入 6 位动态码完成绑定"><button onclick="verify()">绑定并进入游戏</button><div class="msg" id="msg"></div></div>'}
-async function login(){var r=await api('login',{id:$('id').value,password:$('pw').value});if(r.error)return msg(r.error,1);tmp=r.tmpToken;
- $('main').innerHTML='<div class="card"><b class="gold">🔐 两步验证</b><p class="small">UID '+r.uid+' · '+r.username+'<br>输入 Authenticator 动态码或恢复码</p><input id="code" placeholder="6 位动态码 / 恢复码"><button onclick="login2()">验证并进入</button><div class="msg" id="msg"></div></div>'}
-async function done(r){if(r.error)return msg(r.error,1);localStorage.setItem('pp_token',r.token);localStorage.setItem('pp_uid',r.uid);localStorage.setItem('pp_un',r.username);localStorage.setItem('pp_marks',JSON.stringify(r.marks||{}));location.href='game.html'}
-async function verify(){return done(await api('verify-2fa',{tmpToken:tmp,code:$('code').value}))}
-async function login2(){return done(await api('login-2fa',{tmpToken:tmp,code:$('code').value}))}
+async function reg(){var r=await api('register',{username:$('id').value,password:$('pw').value});if(r.error)return msg(r.error,1);tmp=r.tmpToken;myUid=r.uid;
+ $('main').innerHTML='<div class="card"><span class="badge">一人一码</span> <b class="gold">UID '+r.uid+' 专属动态口令</b>'+
+ '<p class="small">用 Microsoft / Google Authenticator 扫下方二维码；二维码由本页离线生成，不经过任何第三方服务。</p>'+
+ '<div id="qrbox"></div>'+
+ '<div class="small">或手动输入密钥（Base32，32 位）：</div><div class="key" id="sec">'+r.totpSecret+'</div>'+
+ '<button class="alt" onclick="copyKey()">复制密钥</button>'+
+ '<div class="small">恢复码（保存好，丢手机时用；每个一次性）：</div><div class="key">'+r.recoveryCodes.join('  ')+'</div>'+
+ '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="输入 Authenticator 显示的 6 位动态码" oninput="this.value=norm(this.value)">'+
+ '<button onclick="verify()">绑定并进入游戏</button><div class="msg" id="msg"></div></div>';
+ try{$('qrbox').innerHTML=QR.svg(r.otpauth,4)}catch(e){$('qrbox').innerHTML='<div class="small" style="color:#b5322a">二维码生成失败，请用上方密钥手动添加</div>'}}
+function copyKey(){var s=$('sec').textContent;if(navigator.clipboard)navigator.clipboard.writeText(s).then(function(){msg('密钥已复制')},function(){msg('请长按选中密钥复制')});else msg('请长按选中密钥复制')}
+async function login(){var r=await api('login',{id:$('id').value,password:$('pw').value});if(r.error)return msg(r.error,1);tmp=r.tmpToken;myUid=r.uid;
+ $('main').innerHTML='<div class="card"><b class="gold">🔐 两步验证</b><p class="small">UID '+r.uid+' · '+r.username+'<br>输入 Authenticator 上 <b>DouCheng:UID'+r.uid+'</b> 的动态码或恢复码</p>'+
+ '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码 / 恢复码" oninput="this.value=norm(this.value)">'+
+ '<button onclick="login2()">验证并进入</button><div class="msg" id="msg"></div></div>'}
+async function done(r){if(r.error){return msg(r.error+(r.hint?'\n'+r.hint:'')+clockHint(r),1)}localStorage.setItem('pp_token',r.token);localStorage.setItem('pp_uid',r.uid);localStorage.setItem('pp_un',r.username);localStorage.setItem('pp_marks',JSON.stringify(r.marks||{}));location.href='game.html'}
+async function verify(){return done(await api('verify-2fa',{tmpToken:tmp,code:norm($('code').value)}))}
+async function login2(){return done(await api('login-2fa',{tmpToken:tmp,code:norm($('code').value)}))}
 function guest(){localStorage.removeItem('pp_token');location.href='game.html'}
 (async function(){if(location.hash==='#rank'){$('lbCard').style.display='block';var r=await api('leaderboard');$('lb').innerHTML=(r.list||[]).length?(r.list||[]).map(function(x,i){return'<li>'+(i+1)+'. '+x.name+' <span class="gold">'+x.score+'</span> '+x.rank+'</li>'}).join(''):'<li>暂无记录</li>'}
  if(localStorage.getItem('pp_token')){var p=await api('profile');if(!p.error){$('main').innerHTML='<div class="card"><b class="gold">欢迎回来，'+p.username+'</b><p class="small">UID '+p.uid+' · 已解锁至第'+p.maxChapter+'章</p><button onclick="location.href=\'game.html\'">继续征途 ▶</button><button class="alt" onclick="location.href=\'index.html#rank\'">🏆 排行榜</button><button class="alt" onclick="localStorage.clear();location.reload()">退出登录</button></div>'}}})();

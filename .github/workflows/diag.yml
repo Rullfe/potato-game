@@ -8,38 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
       - name: 线上端到端验证
-        env:
-          T: ${{ secrets.CF_TOKEN }}
         run: |
-          : > verify.txt
-          B=https://potato-game.pages.dev
-          echo "二维码服务可达性: $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=test')" >> verify.txt
-          U="复测$(date +%s | tail -c 6)"
-          REG=$(curl -s -X POST $B/api/register -H 'content-type: application/json' -d "{\"username\":\"$U\",\"password\":\"test123\"}")
-          echo "register: $(echo "$REG"|head -c 200)" >> verify.txt
-          SEC=$(echo "$REG"|python3 -c "import json,sys;print(json.load(sys.stdin)['totpSecret'])")
-          TMP=$(echo "$REG"|python3 -c "import json,sys;print(json.load(sys.stdin)['tmpToken'])")
-          UID=$(echo "$REG"|python3 -c "import json,sys;print(json.load(sys.stdin)['uid'])")
-          CODE=$(python3 -c "
-          import base64,hmac,hashlib,struct,time
-          s='$SEC';k=base64.b32decode(s+'='*((8-len(s)%8)%8));c=struct.pack('>Q',int(time.time())//30)
-          h=hmac.new(k,c,hashlib.sha1).digest();o=h[19]&15
-          print('%06d'%(((h[o]&127)<<24|h[o+1]<<16|h[o+2]<<8|h[o+3])%1000000))")
-          V=$(curl -s -X POST $B/api/verify-2fa -H 'content-type: application/json' -d "{\"tmpToken\":\"$TMP\",\"code\":\"$CODE\"}")
-          echo "绑定: $(echo "$V"|head -c 200)" >> verify.txt
-          LOG=$(curl -s -X POST $B/api/login -H 'content-type: application/json' -d "{\"id\":\"$UID\",\"password\":\"test123\"}")
-          echo "登录1: $(echo "$LOG"|head -c 200)" >> verify.txt
-          LT=$(echo "$LOG"|python3 -c "import json,sys;print(json.load(sys.stdin).get('tmpToken',''))")
-          CODE2=$(python3 -c "
-          import base64,hmac,hashlib,struct,time
-          s='$SEC';k=base64.b32decode(s+'='*((8-len(s)%8)%8));c=struct.pack('>Q',int(time.time())//30)
-          h=hmac.new(k,c,hashlib.sha1).digest();o=h[19]&15
-          print('%06d'%(((h[o]&127)<<24|h[o+1]<<16|h[o+2]<<8|h[o+3])%1000000))")
-          echo "登录2: $(curl -s -X POST $B/api/login-2fa -H 'content-type: application/json' -d "{\"tmpToken\":\"$LT\",\"code\":\"$CODE2\"}"|head -c 200)" >> verify.txt
-          cat verify.txt
-      - name: 回写
+          set -o pipefail
+          python3 tools/verify_online.py 2>&1 | tee verify.txt
+      - name: 回写结果
+        if: always()
         run: |
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add verify.txt && git commit -qm "verify: 线上端到端" || exit 0
-          git push origin main
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add verify.txt && git commit -qm "verify: 线上端到端" || true
+          git push origin main || true

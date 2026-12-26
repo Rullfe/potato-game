@@ -7,6 +7,7 @@ dist/                    ← 部署输出目录（整个目录原样上传到 Cl
 ├── index.html           ← 登录 / 注册 / 2FA 绑定 / 排行榜
 ├── game.html            ← 游戏主页面
 ├── js/engine.js         ← 前端渲染引擎（无解锁裁决权）
+├── js/qr.js             ← 本地 QR 编码（离线生成 otpauth 二维码，不依赖第三方）
 ├── js/bg.js             ← 背景粒子
 ├── style.css            ← 暗金国风样式
 └── story/               ← 71 个剧情节点，按章拆为 ch1/3/4/5/6/7/8.js + _meta.js
@@ -24,6 +25,12 @@ tools/deploy.py          ← 备用：纯 Cloudflare API 部署（建 KV / 建�
    - 把 KV 绑定到 production + preview
    - Direct Upload 上传 `dist/` 全部文件
 3. 线上地址：`https://potato-game.pages.dev`
+
+## 2FA：一人一码
+每个账号注册时生成独立 160bit 密钥（32 位 Base32），并登记 `secret:<密钥>` 防重复；
+otpauth 标签绑定 UID（`DouCheng:UID10001`），显式声明 SHA1 / 6 位 / 30 秒。
+二维码由 `js/qr.js` 本地生成。验证码按 RFC6238 动态截断，归一化全角数字与空格，
+允许 ±2 个周期（前后 60 秒）时钟偏差，会话内含用户快照以规避 KV 最终一致性延迟。
 
 ## 剧情解锁（服务端权威）
 每次进入节点 / 做出选择 / 打完战斗，前端都向 `/api/step` 上报节点 req 与拟写标记；
