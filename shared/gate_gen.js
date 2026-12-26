@@ -1,0 +1,2 @@
+export const GATE_GEN={"grit": [], "prepared": [], "b1": [], "c1_10x": [], "b1_win": [], "first_win": [], "merchant": [], "biao_died": [], "b2": [], "kill_envoy": [], "spared": [], "defected": [], "martyr": [], "martyr_done": [], "douyi": [], "duel": [], "b3": [], "b5": [], "b4": [], "retreat": [], "ongoing": []};
+if(typeof module!="undefined")module.exports={GATE_GEN};

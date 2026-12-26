@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>豆城守卫战 · 编年</title><link rel="stylesheet" href="style.css"></head>
+<body data-bg="1">
+<canvas id="bg"></canvas><div class="vignette"></div><div id="hitFlash"></div>
+<header id="hud"><div class="row1"><span class="logo">🥔 豆城守卫战</span><span id="uidTag" class="uid"></span><span id="bJump" class="mini">编年</span><span id="xExit" class="mini">主页</span></div>
+<div class="bars"><div class="bar"><i>兵</i><div class="t"><b id="bar_troops"></b></div><span id="v_troops">900</span></div>
+<div class="bar g"><i>粮</i><div class="t"><b id="bar_food"></b></div><span id="v_food">120</span></div>
+<div class="bar r"><i>气</i><div class="t"><b id="bar_morale"></b></div><span id="v_morale">60</span></div>
+<div class="bar b"><i>望</i><div class="t"><b id="bar_renown"></b></div><span id="v_renown">10</span></div></div>
+<div id="map"></div></header>
+<main id="narrWrap"><div id="narr"></div><div id="ui"></div></main>
+<div id="battle" style="display:none">
+ <div class="bh"><span id="bName"></span><span class="mini" id="bWbox">第<b id="bW">1</b>/<b id="bWt">4</b>波</span></div>
+ <div class="eBar"><span>敌 <b id="bE">0</b></span><div class="t"><b id="bEf" class="red"></b></div></div>
+ <div class="pBar"><span>我 <b id="bP">0</b></span><div class="t"><b id="bPf" class="green"></b></div></div>
+ <div id="bMsg"></div><div id="bZone"><div class="unit"><b>🏹弓</b><span class="step"><button data-adj="A,-10">−</button><i id="vA">0</i><button data-adj="A,10">＋</button></span></div>
+ <div class="unit"><b>🛡步</b><span class="step"><button data-adj="I,-10">−</button><i id="vI">0</i><button data-adj="I,10">＋</button></span></div>
+ <div class="unit"><b>🐎骑</b><span class="step"><button data-adj="C,-10">−</button><i id="vC">0</i><button data-adj="C,10">＋</button></span></div></div>
+ <div class="brow"><button id="bSmart" class="btn_ghost">智能配兵</button><button id="bFight" class="btn_gold">出战 ▶</button></div></div>
+<div id="toast"></div>
+<script>window.CHAPTER_FILES=[1,3,4,5,6,7,8];</script>
+<script src="story/_meta.js","story/ch1.js"></script><script src="story/ch3.js"></script><script src="story/ch4.js"></script><script src="story/ch5.js"></script><script src="story/ch6.js"></script><script src="story/ch7.js"></script><script src="story/ch8.js"></script>
+<script src="js/bg.js"></script><script src="js/engine.js"></script><script>
+var s=window.PP.getS();document.getElementById('uidTag').textContent=s.token?('UID '+s.uid+' · '+(s.name||'')):'游客·离线';window.PP.boot();
+document.addEventListener('click',function(e){var t=e.target;if(t.dataset&&t.dataset.adj){var p=t.dataset.adj.split(',');window.__ui&&window.__ui.adj(p[0],+p[1])}});
+document.getElementById('bSmart').onclick=function(){window.__ui&&window.__ui.smart()};document.getElementById('bFight').onclick=function(){window.__ui&&window.__ui.fight()};
+</script></body></html>
