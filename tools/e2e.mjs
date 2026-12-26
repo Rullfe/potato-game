@@ -5,7 +5,7 @@ const env={POTATO_KV:KV,ASSETS:{fetch:async()=>new Response('static')}};
 const req=(p,b,t)=>new Request('https://x.pages.dev/api/'+p,{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify(b||{})});
 const A=async(p,b,t)=>{const r=await W.fetch(req(p,b,t),env);return[r.status,await r.json()]};
 const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-const b32=s=>{let r=[];for(let i=0;i<s.length;i+=8){let v=0;for(let j=0;j<8&&i+j<s.length;j++)v=v*32+B32.indexOf(s[i+j]);r.push(v&255)}return Buffer.from(r)};
+const b32=s=>{let bits='';for(const c of s)bits+=B32.indexOf(c).toString(2).padStart(5,'0');let r=[];for(let i=0;i+8<=bits.length;i+=8)r.push(parseInt(bits.slice(i,i+8),2));return Buffer.from(r)};
 const totp=(s,ts)=>{const c=Buffer.alloc(8);c.writeBigUInt64BE(BigInt(ts));const h=createHmac('sha1',b32(s)).update(c).digest();const o=h[19]&15;return String(((h[o]&127)<<24|h[o+1]<<16|h[o+2]<<8|h[o+3])%1e6).padStart(6,'0')};
 let r=await A('register',{username:'土豆王',password:'abc123'});const R=r[1];console.log('注册',r[0],'UID',R.uid,'纯数字',/^\d+$/.test(String(R.uid)));
 const t=r[0]==200?R.tmpToken:null;const code=totp(R.totpSecret,Math.floor(Date.now()/30000));

@@ -6,8 +6,8 @@ const BSET={nightRaid:'b1',firstSiege:'b1_win',lastNight:'b2',chuanCity:'b3',jin
 const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json;charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'Content-Type,Authorization'}});
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const u82b32=a=>{let s='';for(let i=0;i<a.length;i++)s+=B32[a[i]>>3]+B32[((a[i]&7)<<2)|((a[(i+1)%a.length]>>6)&3)];return s.slice(0,32)};
-const b32raw=s=>{let r=[];for(let i=0;i<s.length;i+=8){let v=0;for(let j=0;j<8&&i+j<s.length;j++)v=v*32+B32.indexOf(s[i+j]);r.push(v&255)}return new Uint8Array(r)};
+const u82b32=a=>{let bits='',s='';for(const x of a)bits+=x.toString(2).padStart(8,'0');for(let i=0;i<bits.length;i+=5)s+=B32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];return s.slice(0,32)};
+const b32raw=s=>{let bits='';for(const c of s){const v=B32.indexOf(c);if(v<0)continue;bits+=v.toString(2).padStart(5,'0')}let r=[];for(let i=0;i+8<=bits.length;i+=8)r.push(parseInt(bits.slice(i,i+8),2));return new Uint8Array(r)};
 const sec=()=>u82b32(crypto.getRandomValues(new Uint8Array(20)));
 async function pbk(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16)),iterations:100000,hash:'SHA-256'},k,256))}
 async function totp(s,ts){const k=await crypto.subtle.importKey('raw',b32raw(s),{name:'HMAC',hash:'SHA-1'},false,['sign']);const c=new DataView(new ArrayBuffer(8));c.setBigUint64(0,BigInt(ts));const o=new Uint8Array(await crypto.subtle.sign('HMAC',k,new Uint8Array(c.buffer)));const f=o[19]&15;return String(((o[f]&127)<<24|o[f+1]<<16|o[f+2]<<8|o[f+3])%1e6).padStart(6,'0')}
