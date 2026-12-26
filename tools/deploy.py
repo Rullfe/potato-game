@@ -19,7 +19,7 @@ def multipart(manifest,files):
         s+=b'\r\n'
         if ct:s+=('Content-Type: %s\r\n'%ct).encode()
         s+=b'\r\n'+val+b'\r\n';out.append(s)
-    part('manifest',json.dumps(manifest).encode(),'manifest.json','application/json')
+    part('manifest',json.dumps(manifest).encode())
     for h,(p,data) in files.items(): part(h,data,p)
     out.append(b'--'+b.encode()+b'--\r\n')
     return b''.join(out),'multipart/form-data; boundary='+b
@@ -51,6 +51,7 @@ for dp,dn,fn in os.walk(root):
         data=open(full,'rb').read();h=hashlib.sha256(data).hexdigest()
         manifest[rel]=h;files[h]=(rel,data)
 body,ct=multipart(manifest,files)
+out('multipart前240字节',repr(body[:240]))
 st,d=call('POST','/accounts/%s/pages/projects/%s/deployments'%(AID,PROJ),raw=body,ctype=ct)
 out('上传 %d 个文件 -> %s'%(len(files),st),'errors=',str(d.get('errors'))[:800])
 r=d.get('result') or {}
