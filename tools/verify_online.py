@@ -3,15 +3,17 @@
 import json,base64,hmac,hashlib,struct,time,urllib.request,urllib.error,sys
 B='https://potato-game.pages.dev'
 def post(p,b,t=None):
-    h={'content-type':'application/json'}
+    h={'content-type':'application/json','user-agent':'Mozilla/5.0 (compatible; PotatoVerify/1.0)','accept':'application/json,*/*'}
     if t:h['authorization']='Bearer '+t
     r=urllib.request.Request(B+'/api/'+p,data=json.dumps(b).encode(),method='POST',headers=h)
     try:
         with urllib.request.urlopen(r,timeout=30) as f:return f.status,json.loads(f.read() or b'{}')
-    except urllib.error.HTTPError as e:return e.code,json.loads(e.read() or b'{}')
+    except urllib.error.HTTPError as e:
+        try:return e.code,json.loads(e.read() or b'{}')
+        except Exception:return e.code,{}
 def get(p):
     try:
-        with urllib.request.urlopen(B+p,timeout=30) as f:return f.status,f.read()
+        with urllib.request.urlopen(urllib.request.Request(B+p,headers={'user-agent':'Mozilla/5.0 (compatible; PotatoVerify/1.0)'}),timeout=30) as f:return f.status,f.read()
     except urllib.error.HTTPError as e:return e.code,b''
 def totp(s,ts=None):
     ts=ts if ts is not None else int(time.time())//30
