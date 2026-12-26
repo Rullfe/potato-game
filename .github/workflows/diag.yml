@@ -31,8 +31,12 @@ jobs:
           echo "verify-2fa: $(echo "$V"|head -c 200)" >> verify.txt
           TK=$(echo "$V"|python3 -c "import json,sys;print(json.load(sys.stdin).get('token',''))")
           echo "profile: $(curl -s -X POST $B/api/profile -H "authorization: Bearer $TK" -H 'content-type: application/json' -d '{}'|head -c 200)" >> verify.txt
-          echo "跳第8章(应403): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' -d '{\"id\":\"c8_1\",\"req\":[\"retreat\"],\"set\":\"\"}')" >> verify.txt
-          echo "进第1章(应200): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' -d '{\"id\":\"c1_1\",\"req\":[],\"set\":\"\"}')" >> verify.txt
+          echo '{"id":"c8_1","req":["retreat"],"set":""}' > body1.json
+          echo '{"id":"c1_1","req":[],"set":""}' > body2.json
+          echo '{"id":"c4_12","req":[],"set":"b4"}' > body3.json
+          echo "跳第8章(应403): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' --data @body1.json)" >> verify.txt
+          echo "进第1章(应200): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' --data @body2.json)" >> verify.txt
+          echo "伪造标记(应403): $(curl -s -o /dev/null -w '%{http_code}' -X POST $B/api/step -H "authorization: Bearer $TK" -H 'content-type: application/json' --data @body3.json)" >> verify.txt
           cat verify.txt
       - name: 回写
         run: |
