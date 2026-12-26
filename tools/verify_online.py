@@ -57,7 +57,8 @@ s,l5=post('login',{'id':str(r2['uid']),'password':'pw123456'})
 s,l6=post('login-2fa',{'tmpToken':l5['tmpToken'],'code':totp(S2)})
 ck('本人动态码登录通过',s==200,l6.get('error',''))
 T2=l6.get('token','')
-s,bad=post('login-2fa',{'tmpToken':r2['tmpToken'],'code':'000000'})
+s,lg=post('login',{'id':str(r2['uid']),'password':'pw123456'})
+s,bad=post('login-2fa',{'tmpToken':lg['tmpToken'],'code':'000000'})
 ck('错码有诊断提示',s==401 and 'hint' in bad and 'serverTime' in bad)
 for name,payload,expect in [
     ('空号跳第8章',{'id':'c8_1','req':['retreat'],'set':''},403),
