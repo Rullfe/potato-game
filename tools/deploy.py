@@ -4,7 +4,7 @@ import os,sys,json,hashlib,urllib.request,urllib.error,urllib.parse,uuid
 T=os.environ['T'];BASE='https://api.cloudflare.com/client/v4'
 H={'Authorization':'Bearer '+T,'Content-Type':'application/json','User-Agent':'potato-deploy/1'}
 def call(method,path,body=None,raw=None,ctype='application/json'):
-    d=None if raw is None else (raw if isinstance(raw,bytes) else json.dumps(body).encode())
+    d=raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
     h=dict(H);h['Content-Type']=ctype
     r=urllib.request.Request(BASE+path,data=d,method=method,headers=h)
     try:
