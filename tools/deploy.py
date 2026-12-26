@@ -48,7 +48,7 @@ root='dist';manifest={};files={}
 for dp,dn,fn in os.walk(root):
     for f in fn:
         full=os.path.join(dp,f);rel=os.path.relpath(full,root).replace(os.sep,'/')
-        data=open(full,'rb').read();h=hashlib.sha256(data).hexdigest()
+        data=open(full,'rb').read();h=hashlib.md5(data).hexdigest()
         manifest['/'+rel]=h;files[h]=('/'+rel,data)
 body,ct=multipart(manifest,files)
 out('multipart前240字节',repr(body[:240]))
