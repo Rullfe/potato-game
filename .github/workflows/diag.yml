@@ -1,0 +1,45 @@
+name: CF 连通性诊断
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 测试 Cloudflare API
+        env:
+          T: ${{ secrets.CF_TOKEN }}
+        run: |
+          set +e
+          : > diag.txt
+          echo "runner: $(uname -a)" >> diag.txt
+          echo "token_len: ${#T}" >> diag.txt
+          for ep in "/user/tokens/verify" "/accounts" "/accounts?page=1&per_page=5"; do
+            code=$(curl -s -o body.json -w '%{http_code}' --max-time 20 \
+              -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4$ep")
+            echo "== $ep -> $code" >> diag.txt
+            head -c 600 body.json >> diag.txt; echo >> diag.txt
+          done
+          AID=$(python3 -c "import json;d=json.load(open('body.json'));print('')" 2>/dev/null)
+          # 单独再取 account
+          curl -s --max-time 20 -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts" > ac.json
+          AID=$(python3 -c "
+          import json
+          d=json.load(open('ac.json'))
+          r=d.get('result') or []
+          print(r[0]['id'] if r else '')")
+          echo "AID=$AID" >> diag.txt
+          if [ -n "$AID" ]; then
+            for ep in "/accounts/$AID/pages/projects" "/accounts/$AID/storage/kv/namespaces" "/accounts/$AID/workers/services"; do
+              code=$(curl -s -o b2.json -w '%{http_code}' --max-time 20 -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4$ep")
+              echo "== $ep -> $code" >> diag.txt; head -c 800 b2.json >> diag.txt; echo >> diag.txt
+            done
+          fi
+          cat diag.txt
+      - name: 回写诊断结果
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add diag.txt && git commit -qm "diag: CF API 连通性结果" || exit 0
+          git push origin main
