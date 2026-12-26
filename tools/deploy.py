@@ -30,7 +30,7 @@ st,d=call('GET','/accounts/%s/storage/kv/namespaces'%AID)
 ns=next((x for x in d.get('result',[]) if x['title']=='POTATO_KV'),None)
 if not ns:
     st,d=call('POST','/accounts/%s/storage/kv/namespaces'%AID,{'title':'POTATO_KV'})
-    ns=d.get('result');out('建KV',st,ns)
+    ns=d.get('result');out('建KV',st,'errors=',str(d.get('errors')),'result=',ns)
 if not ns:sys.exit('❌ KV 创建失败')
 NID=ns['id'];out('KV id',NID)
 # 2 项目
@@ -38,11 +38,11 @@ PROJ='potato-game'
 st,d=call('GET','/accounts/%s/pages/projects/%s'%(AID,PROJ))
 if st!=200:
     st,d=call('POST','/accounts/%s/pages/projects'%AID,{'name':PROJ,'production_branch':'main'})
-    out('建项目',st,str(d.get('errors') or d.get('result',{}).get('subdomain')))
+    out('建项目',st,'errors=',str(d.get('errors')),'result=',str(d.get('result'))[:300])
 else:out('项目已存在',d['result']['subdomain'])
 # 3 绑定
 st,d=call('PATCH','/accounts/%s/pages/projects/%s'%(AID,PROJ),{'deployment_configs':{'production':{'kv_namespaces':{'POTATO_KV':{'namespace_id':NID}}},'preview':{'kv_namespaces':{'POTATO_KV':{'namespace_id':NID}}}}})
-out('绑定KV',st,str(d.get('errors') or ''))
+out('绑定KV',st,'errors=',str(d.get('errors'))[:600])
 # 4 Direct Upload
 root='dist';manifest={};files={}
 for dp,dn,fn in os.walk(root):
@@ -52,7 +52,7 @@ for dp,dn,fn in os.walk(root):
         manifest[rel]=h;files[h]=(rel,data)
 body,ct=multipart(manifest,files)
 st,d=call('POST','/accounts/%s/pages/projects/%s/deployments'%(AID,PROJ),raw=body,ctype=ct)
-out('上传 %d 个文件 -> %s'%(len(files),st),str(d.get('errors') or ''))
+out('上传 %d 个文件 -> %s'%(len(files),st),'errors=',str(d.get('errors'))[:800])
 r=d.get('result') or {}
 out('URL','https://'+(r.get('url') or PROJ+'.pages.dev'))
 if st>=300:sys.exit('❌ 部署失败')
