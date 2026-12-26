@@ -1,0 +1,1 @@
+window.GATE={"b1": [], "b1_win": [], "b2": [], "b3": [], "b4": [], "b5": [], "biao_died": [], "c1_10x": [], "defected": [], "douyi": [], "duel": [], "first_win": [], "grit": [], "kill_envoy": [], "martyr": [], "martyr_done": [], "merchant": [], "ongoing": [], "prepared": [], "retreat": [], "spared": []}
