@@ -25,6 +25,9 @@ jobs:
           export CLOUDFLARE_ACCOUNT_ID=$AID
           echo "AID=$AID" | tee deploy.log
           npx -y wrangler@3 pages deploy dist --project-name=potato-game --branch=main 2>&1 | tee -a deploy.log
+      - name: 线上端到端验证
+        run: |
+          python3 tools/verify_online.py 2>&1 | tee -a deploy.log || true
       - name: 回写部署日志
         if: always()
         run: |

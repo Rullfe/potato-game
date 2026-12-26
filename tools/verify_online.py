@@ -14,7 +14,7 @@ def post(p,b,t=None):
 def get(p):
     try:
         with urllib.request.urlopen(urllib.request.Request(B+p,headers={'user-agent':'Mozilla/5.0 (compatible; PotatoVerify/1.0)'}),timeout=30) as f:return f.status,f.read()
-    except urllib.error.HTTPError as e:return e.code,b''
+    except Exception as e:return getattr(e,'code',0),b''
 def totp(s,ts=None):
     ts=ts if ts is not None else int(time.time())//30
     k=base64.b32decode(s+'='*((8-len(s)%8)%8));c=struct.pack('>Q',ts)
