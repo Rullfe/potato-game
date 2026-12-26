@@ -2,7 +2,7 @@ name: 部署到 Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths-ignore: ['diag.txt', 'deploy.log', 'verify.txt']
+    paths-ignore: ['diag.txt', 'deploy.log', 'verify.txt', 'wipe.log']
   workflow_dispatch:
 permissions:
   contents: write
